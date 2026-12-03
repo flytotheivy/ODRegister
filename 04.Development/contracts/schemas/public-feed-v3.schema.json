@@ -1,0 +1,385 @@
+{
+  "$defs": {
+    "Licence": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "url"
+      ],
+      "title": "Licence",
+      "type": "object"
+    },
+    "PublicRecordV3": {
+      "additionalProperties": false,
+      "properties": {
+        "institution_id": {
+          "format": "uuid",
+          "title": "Institution Id",
+          "type": "string"
+        },
+        "institution_name": {
+          "minLength": 1,
+          "title": "Institution Name",
+          "type": "string"
+        },
+        "institution_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Institution Type"
+        },
+        "institution_level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Institution Level"
+        },
+        "institution_region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Institution Region"
+        },
+        "plan_id": {
+          "format": "uuid",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "year": {
+          "title": "Year",
+          "type": "integer"
+        },
+        "dataset_id": {
+          "format": "uuid",
+          "title": "Dataset Id",
+          "type": "string"
+        },
+        "dataset_title": {
+          "minLength": 1,
+          "title": "Dataset Title",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Description"
+        },
+        "responsible_department": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Responsible Department"
+        },
+        "planned_quarter": {
+          "anyOf": [
+            {
+              "maximum": 4,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Planned Quarter"
+        },
+        "theme_code": {
+          "minLength": 1,
+          "title": "Theme Code",
+          "type": "string"
+        },
+        "theme_uri": {
+          "title": "Theme Uri",
+          "type": "string"
+        },
+        "theme_labels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Theme Labels",
+          "type": "object"
+        },
+        "personal_data_confirmation": {
+          "const": true,
+          "title": "Personal Data Confirmation",
+          "type": "boolean"
+        },
+        "submitted_at": {
+          "format": "date-time",
+          "title": "Submitted At",
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        },
+        "publication_formats": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "CSV",
+                  "XLSX",
+                  "JSON",
+                  "XML",
+                  "GEOJSON",
+                  "RDF",
+                  "API",
+                  "PDF",
+                  "ZIP",
+                  "OTHER"
+                ],
+                "type": "string"
+              },
+              "maxItems": 10,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Publication Formats"
+        },
+        "publication_format_other": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Publication Format Other"
+        },
+        "data_nature": {
+          "anyOf": [
+            {
+              "enum": [
+                "raw",
+                "statistical",
+                "mixed"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Nature"
+        },
+        "temporal_resolution": {
+          "anyOf": [
+            {
+              "enum": [
+                "annual",
+                "quarterly",
+                "monthly",
+                "weekly",
+                "daily",
+                "irregular",
+                "other"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Temporal Resolution"
+        },
+        "coverage_mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "range",
+                "as_of",
+                "ongoing"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coverage Mode"
+        },
+        "coverage_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coverage Start"
+        },
+        "coverage_end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coverage End"
+        },
+        "contains_personal_data": {
+          "anyOf": [
+            {
+              "const": false,
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contains Personal Data"
+        }
+      },
+      "required": [
+        "institution_id",
+        "institution_name",
+        "institution_type",
+        "institution_level",
+        "institution_region",
+        "plan_id",
+        "year",
+        "dataset_id",
+        "dataset_title",
+        "description",
+        "responsible_department",
+        "planned_quarter",
+        "theme_code",
+        "theme_uri",
+        "theme_labels",
+        "personal_data_confirmation",
+        "submitted_at",
+        "updated_at",
+        "publication_formats",
+        "publication_format_other",
+        "data_nature",
+        "temporal_resolution",
+        "coverage_mode",
+        "coverage_start",
+        "coverage_end",
+        "contains_personal_data"
+      ],
+      "title": "PublicRecordV3",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "3.0",
+      "default": "3.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "feed_type": {
+      "const": "public",
+      "default": "public",
+      "title": "Feed Type",
+      "type": "string"
+    },
+    "year": {
+      "title": "Year",
+      "type": "integer"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "licence": {
+      "$ref": "#/$defs/Licence"
+    },
+    "record_count": {
+      "minimum": 0,
+      "title": "Record Count",
+      "type": "integer"
+    },
+    "plan_count": {
+      "minimum": 0,
+      "title": "Plan Count",
+      "type": "integer"
+    },
+    "institution_count": {
+      "minimum": 0,
+      "title": "Institution Count",
+      "type": "integer"
+    },
+    "records": {
+      "items": {
+        "$ref": "#/$defs/PublicRecordV3"
+      },
+      "title": "Records",
+      "type": "array"
+    }
+  },
+  "required": [
+    "year",
+    "generated_at",
+    "licence",
+    "record_count",
+    "plan_count",
+    "institution_count",
+    "records"
+  ],
+  "title": "PublicFeedV3",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/layer1/public-feed-3.0.schema.json"
+}

@@ -11,6 +11,8 @@ from pydantic import Field, model_validator
 from sqlalchemy import and_, func, select
 
 from backend.auth import SettingsDep, authenticate, clock, deny, runtime
+from backend.dataset_metadata import FIELDS as METADATA_FIELDS
+from backend.dataset_metadata import DatasetMetadata
 from backend.feeds import (
     FEED_SOURCE,
     RECORD_COLUMNS,
@@ -63,13 +65,19 @@ class InternalRecord(Projection):
     @model_validator(mode="after")
     def submitted_fields(self):
         if self.plan_status == "submitted":
-            PublicRecord.model_validate(self.model_dump(exclude={"plan_status"}))
+            PublicRecord.model_validate(
+                self.model_dump(exclude={"plan_status", *METADATA_FIELDS})
+            )
         elif self.theme_labels is not None and (
             set(self.theme_labels) != {"en", "sr-Latn", "sr-Cyrl"}
             or not all(self.theme_labels.values())
         ):
             raise ValueError("Incomplete theme labels")
         return self
+
+
+class InternalRecordV3(DatasetMetadata, InternalRecord):
+    pass
 
 
 class InternalAccount(Projection):
@@ -97,6 +105,11 @@ class InternalFeed(PublicFeed):
     feed_type: Literal["internal"] = "internal"
     records: list[InternalRecord]
     institutions: list[InternalInstitution]
+
+
+class InternalFeedV3(InternalFeed):
+    schema_version: Literal["3.0"] = "3.0"
+    records: list[InternalRecordV3]
 
 
 def internal_records(conn, cid):
@@ -210,7 +223,7 @@ def institutions(conn, cid, include_email):
         rows.close()
 
 
-def stage_internal(settings, request, year, profile):
+def stage_internal(settings, request, year, profile, schema_version="2.0"):
     spool = SpooledTemporaryFile(max_size=SPOOL_LIMIT, mode="w+b")  # noqa: SIM115 - response owns cleanup
     try:
         with runtime(settings, snapshot=True, readonly=False) as conn:
@@ -239,7 +252,7 @@ def stage_internal(settings, request, year, profile):
                 .select_from(FEED_SOURCE)
                 .where(plan.c.cycle_id == cy["id"])
             ).scalar_one()
-            header = InternalFeed(
+            header = (InternalFeedV3 if schema_version == "3.0" else InternalFeed)(
                 year=year,
                 generated_at=clock(conn),
                 licence=Licence(text=cy["licence_text"], url=cy["licence_url"]),
@@ -260,7 +273,18 @@ def stage_internal(settings, request, year, profile):
                     value = dict(row)
                     tid = value.pop("theme_id")
                     value["theme_labels"] = labels.get(tid) if tid else None
-                    value = InternalRecord.model_validate(value).model_dump(mode="json")
+                    if schema_version == "2.0":
+                        for key in METADATA_FIELDS:
+                            value.pop(key)
+                    value = (
+                        (
+                            InternalRecordV3
+                            if schema_version == "3.0"
+                            else InternalRecord
+                        )
+                        .model_validate(value)
+                        .model_dump(mode="json")
+                    )
                     if actual:
                         spool.write(b",")
                     spool.write(encode(value))
@@ -293,7 +317,7 @@ def stage_internal(settings, request, year, profile):
                 {
                     "year": year,
                     "profile": profile,
-                    "schema_version": "2.0",
+                    "schema_version": schema_version,
                     "record_count": count,
                     "plan_count": plans,
                     "institution_count": n,
@@ -308,7 +332,7 @@ def stage_internal(settings, request, year, profile):
 
 @router.get(
     "/{year}.json",
-    response_model=InternalFeed,
+    response_model=InternalFeed | InternalFeedV3,
     description="Active MPALSG/IT&E administrator only; standard omits emails, institutional-email includes all institutional account emails; successful preparation is audited.",
 )
 def internal_feed(
@@ -316,9 +340,14 @@ def internal_feed(
     request: Request,
     settings: SettingsDep,
     profile: Profile = "standard",
+    schema_version: Literal["2.0", "3.0"] = "2.0",
 ):
     try:
-        spool, size, counts = stage_internal(settings, request, year, profile)
+        spool, size, counts = (
+            stage_internal(settings, request, year, profile)
+            if schema_version == "2.0"
+            else stage_internal(settings, request, year, profile, schema_version)
+        )
     except OSError:
         deny("SERVICE_UNAVAILABLE", 503)
     response = StagedResponse(spool, size, year)

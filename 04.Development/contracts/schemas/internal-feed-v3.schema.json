@@ -1,0 +1,597 @@
+{
+  "$defs": {
+    "EmailAccount": {
+      "additionalProperties": false,
+      "properties": {
+        "account_id": {
+          "format": "uuid",
+          "title": "Account Id",
+          "type": "string"
+        },
+        "approval_status": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected",
+            "deactivated"
+          ],
+          "title": "Approval Status",
+          "type": "string"
+        },
+        "email": {
+          "minLength": 1,
+          "title": "Email",
+          "type": "string"
+        }
+      },
+      "required": [
+        "account_id",
+        "approval_status",
+        "email"
+      ],
+      "title": "EmailAccount",
+      "type": "object"
+    },
+    "InternalAccount": {
+      "additionalProperties": false,
+      "properties": {
+        "account_id": {
+          "format": "uuid",
+          "title": "Account Id",
+          "type": "string"
+        },
+        "approval_status": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected",
+            "deactivated"
+          ],
+          "title": "Approval Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "account_id",
+        "approval_status"
+      ],
+      "title": "InternalAccount",
+      "type": "object"
+    },
+    "InternalInstitution": {
+      "additionalProperties": false,
+      "properties": {
+        "institution_id": {
+          "format": "uuid",
+          "title": "Institution Id",
+          "type": "string"
+        },
+        "institution_name": {
+          "title": "Institution Name",
+          "type": "string"
+        },
+        "institution_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Institution Type"
+        },
+        "institution_level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Institution Level"
+        },
+        "institution_region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Institution Region"
+        },
+        "plan_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Plan Id"
+        },
+        "plan_status": {
+          "enum": [
+            "no_plan",
+            "draft",
+            "submitted"
+          ],
+          "title": "Plan Status",
+          "type": "string"
+        },
+        "account_status": {
+          "enum": [
+            "no_account",
+            "pending",
+            "approved",
+            "not_approved"
+          ],
+          "title": "Account Status",
+          "type": "string"
+        },
+        "accounts": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/InternalAccount"
+              },
+              {
+                "$ref": "#/$defs/EmailAccount"
+              }
+            ]
+          },
+          "title": "Accounts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "institution_id",
+        "institution_name",
+        "institution_type",
+        "institution_level",
+        "institution_region",
+        "plan_id",
+        "plan_status",
+        "account_status",
+        "accounts"
+      ],
+      "title": "InternalInstitution",
+      "type": "object"
+    },
+    "InternalRecordV3": {
+      "additionalProperties": false,
+      "properties": {
+        "institution_id": {
+          "format": "uuid",
+          "title": "Institution Id",
+          "type": "string"
+        },
+        "institution_name": {
+          "minLength": 1,
+          "title": "Institution Name",
+          "type": "string"
+        },
+        "institution_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Institution Type"
+        },
+        "institution_level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Institution Level"
+        },
+        "institution_region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Institution Region"
+        },
+        "plan_id": {
+          "format": "uuid",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "year": {
+          "title": "Year",
+          "type": "integer"
+        },
+        "dataset_id": {
+          "format": "uuid",
+          "title": "Dataset Id",
+          "type": "string"
+        },
+        "dataset_title": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dataset Title"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Description"
+        },
+        "responsible_department": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Responsible Department"
+        },
+        "planned_quarter": {
+          "anyOf": [
+            {
+              "maximum": 4,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Planned Quarter"
+        },
+        "theme_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Theme Code"
+        },
+        "theme_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Theme Uri"
+        },
+        "theme_labels": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Theme Labels"
+        },
+        "personal_data_confirmation": {
+          "title": "Personal Data Confirmation",
+          "type": "boolean"
+        },
+        "submitted_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Submitted At"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        },
+        "plan_status": {
+          "enum": [
+            "draft",
+            "submitted"
+          ],
+          "title": "Plan Status",
+          "type": "string"
+        },
+        "publication_formats": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "CSV",
+                  "XLSX",
+                  "JSON",
+                  "XML",
+                  "GEOJSON",
+                  "RDF",
+                  "API",
+                  "PDF",
+                  "ZIP",
+                  "OTHER"
+                ],
+                "type": "string"
+              },
+              "maxItems": 10,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Publication Formats"
+        },
+        "publication_format_other": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Publication Format Other"
+        },
+        "data_nature": {
+          "anyOf": [
+            {
+              "enum": [
+                "raw",
+                "statistical",
+                "mixed"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Nature"
+        },
+        "temporal_resolution": {
+          "anyOf": [
+            {
+              "enum": [
+                "annual",
+                "quarterly",
+                "monthly",
+                "weekly",
+                "daily",
+                "irregular",
+                "other"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Temporal Resolution"
+        },
+        "coverage_mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "range",
+                "as_of",
+                "ongoing"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coverage Mode"
+        },
+        "coverage_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coverage Start"
+        },
+        "coverage_end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coverage End"
+        },
+        "contains_personal_data": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contains Personal Data"
+        }
+      },
+      "required": [
+        "institution_id",
+        "institution_name",
+        "institution_type",
+        "institution_level",
+        "institution_region",
+        "plan_id",
+        "year",
+        "dataset_id",
+        "dataset_title",
+        "description",
+        "responsible_department",
+        "planned_quarter",
+        "theme_code",
+        "theme_uri",
+        "theme_labels",
+        "personal_data_confirmation",
+        "submitted_at",
+        "updated_at",
+        "plan_status",
+        "publication_formats",
+        "publication_format_other",
+        "data_nature",
+        "temporal_resolution",
+        "coverage_mode",
+        "coverage_start",
+        "coverage_end",
+        "contains_personal_data"
+      ],
+      "title": "InternalRecordV3",
+      "type": "object"
+    },
+    "Licence": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "url"
+      ],
+      "title": "Licence",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "3.0",
+      "default": "3.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "feed_type": {
+      "const": "internal",
+      "default": "internal",
+      "title": "Feed Type",
+      "type": "string"
+    },
+    "year": {
+      "title": "Year",
+      "type": "integer"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "licence": {
+      "$ref": "#/$defs/Licence"
+    },
+    "record_count": {
+      "minimum": 0,
+      "title": "Record Count",
+      "type": "integer"
+    },
+    "plan_count": {
+      "minimum": 0,
+      "title": "Plan Count",
+      "type": "integer"
+    },
+    "institution_count": {
+      "minimum": 0,
+      "title": "Institution Count",
+      "type": "integer"
+    },
+    "records": {
+      "items": {
+        "$ref": "#/$defs/InternalRecordV3"
+      },
+      "title": "Records",
+      "type": "array"
+    },
+    "institutions": {
+      "items": {
+        "$ref": "#/$defs/InternalInstitution"
+      },
+      "title": "Institutions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "year",
+    "generated_at",
+    "licence",
+    "record_count",
+    "plan_count",
+    "institution_count",
+    "records",
+    "institutions"
+  ],
+  "title": "InternalFeedV3",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/layer1/internal-feed-3.0.schema.json"
+}

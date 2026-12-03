@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Layer 1 public annual feed 2.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "feed_type": {
+      "const": "public"
+    },
+    "year": {
+      "type": "integer",
+      "minimum": 2000
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "licence": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "text",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "record_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "plan_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "institution_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "institution_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "institution_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "plan_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dataset_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dataset_title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "theme_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "theme_uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "institution_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "institution_level": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "institution_region": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "responsible_department": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2000
+          },
+          "planned_quarter": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 4
+          },
+          "theme_labels": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sr-Latn": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sr-Cyrl": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "en",
+              "sr-Latn",
+              "sr-Cyrl"
+            ],
+            "additionalProperties": false
+          },
+          "personal_data_confirmation": {
+            "const": true
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "institution_id",
+          "institution_name",
+          "plan_id",
+          "dataset_id",
+          "dataset_title",
+          "theme_code",
+          "theme_uri",
+          "institution_type",
+          "institution_level",
+          "institution_region",
+          "description",
+          "responsible_department",
+          "year",
+          "planned_quarter",
+          "theme_labels",
+          "personal_data_confirmation",
+          "submitted_at",
+          "updated_at"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "feed_type",
+    "year",
+    "generated_at",
+    "licence",
+    "record_count",
+    "plan_count",
+    "institution_count",
+    "records"
+  ],
+  "additionalProperties": false
+}

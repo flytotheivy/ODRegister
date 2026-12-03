@@ -16,7 +16,7 @@ SECRET = PRIVATE / "db-credentials.json"
 CONFIG = PRIVATE / "local-postgres.json"
 BIN = Path(os.environ.get("L1_PG_BIN", "/opt/homebrew/opt/postgresql@16/bin"))
 ENVIRONMENTS = ("dev", "test", "restore")
-HEAD = "l1_0002"
+HEAD = "l1_0003"
 
 
 def config():

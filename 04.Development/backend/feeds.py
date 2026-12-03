@@ -12,6 +12,8 @@ from sqlalchemy import distinct, func, select
 from starlette.responses import StreamingResponse
 
 from backend.auth import SettingsDep, clock, deny, runtime
+from backend.dataset_metadata import FIELDS as METADATA_FIELDS
+from backend.dataset_metadata import DatasetMetadata
 from backend.models import (
     cycle,
     cycle_institution,
@@ -59,6 +61,10 @@ class PublicRecord(Projection):
         return value
 
 
+class PublicRecordV3(DatasetMetadata, PublicRecord):
+    contains_personal_data: Literal[False] | None = None
+
+
 class PublicFeed(Projection):
     schema_version: Literal["2.0"] = "2.0"
     feed_type: Literal["public"] = "public"
@@ -71,8 +77,14 @@ class PublicFeed(Projection):
     records: list[PublicRecord]
 
 
+class PublicFeedV3(PublicFeed):
+    schema_version: Literal["3.0"] = "3.0"
+    records: list[PublicRecordV3]
+
+
 FEED_SOURCE = SOURCE.join(planned_dataset, planned_dataset.c.plan_id == plan.c.id)
 RECORD_COLUMNS = [
+    *(planned_dataset.c[k] for k in METADATA_FIELDS),
     plan.c.institution_id,
     cycle_institution.c.name.label("institution_name"),
     cycle_institution.c.institution_type,
@@ -115,7 +127,7 @@ def encode(value):
     ).encode("utf-8")
 
 
-def stage_feed(settings, year):
+def stage_feed(settings, year, schema_version="2.0"):
     spool = SpooledTemporaryFile(max_size=SPOOL_LIMIT, mode="w+b")  # noqa: SIM115 - transferred to streaming response cleanup
     try:
         with runtime(settings, snapshot=True) as conn:
@@ -137,7 +149,7 @@ def stage_feed(settings, year):
                 .select_from(FEED_SOURCE)
                 .where(*conditions)
             ).one()
-            envelope = PublicFeed(
+            envelope = (PublicFeedV3 if schema_version == "3.0" else PublicFeed)(
                 year=year,
                 generated_at=generated,
                 licence=Licence(text=cy["licence_text"], url=cy["licence_url"]),
@@ -157,8 +169,13 @@ def stage_feed(settings, year):
                 for row in rows:
                     record = dict(row)
                     record["theme_labels"] = labels.get(record.pop("theme_id"), {})
-                    encoded = PublicRecord.model_validate(record).model_dump(
-                        mode="json"
+                    if schema_version == "2.0":
+                        for key in METADATA_FIELDS:
+                            record.pop(key)
+                    encoded = (
+                        (PublicRecordV3 if schema_version == "3.0" else PublicRecord)
+                        .model_validate(record)
+                        .model_dump(mode="json")
                     )
                     if actual:
                         spool.write(b",")
@@ -210,12 +227,20 @@ class StagedResponse(StreamingResponse):
 
 @router.get(
     "/{year}.json",
-    response_model=PublicFeed,
+    response_model=PublicFeed | PublicFeedV3,
     description="Whole selected year; independent of list search, theme filters and pagination.",
 )
-def public_feed(year: Annotated[int, Path(ge=2000, le=2100)], settings: SettingsDep):
+def public_feed(
+    year: Annotated[int, Path(ge=2000, le=2100)],
+    settings: SettingsDep,
+    schema_version: Literal["2.0", "3.0"] = "2.0",
+):
     try:
-        spool, size = stage_feed(settings, year)
+        spool, size = (
+            stage_feed(settings, year)
+            if schema_version == "2.0"
+            else stage_feed(settings, year, schema_version)
+        )
     except OSError:
         deny("SERVICE_UNAVAILABLE", 503)
     return StagedResponse(spool, size, year)

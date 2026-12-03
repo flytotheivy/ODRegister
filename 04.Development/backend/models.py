@@ -1137,6 +1137,86 @@ planned_dataset = sa.Table(
         server_default=sa.text("CURRENT_TIMESTAMP"),
         comment="Last item mutation instant [internal]",
     ),
+    sa.Column(
+        "publication_formats",
+        sa.ARRAY(sa.Text()),
+        nullable=True,
+        comment="Planned publication format or access method codes [public]",
+    ),
+    sa.Column(
+        "publication_format_other",
+        sa.Text(),
+        nullable=True,
+        comment="Other publication format description [public]",
+    ),
+    sa.Column(
+        "data_nature",
+        sa.Text(),
+        nullable=True,
+        comment="Raw statistical or mixed data [public]",
+    ),
+    sa.Column(
+        "temporal_resolution",
+        sa.Text(),
+        nullable=True,
+        comment="Time unit represented by the data [public]",
+    ),
+    sa.Column(
+        "coverage_mode",
+        sa.Text(),
+        nullable=True,
+        comment="Range as-of or ongoing coverage [public]",
+    ),
+    sa.Column(
+        "coverage_start",
+        sa.Date(),
+        nullable=True,
+        comment="Coverage start or as-of date [public]",
+    ),
+    sa.Column(
+        "coverage_end",
+        sa.Date(),
+        nullable=True,
+        comment="Coverage range end date [public]",
+    ),
+    sa.Column(
+        "contains_personal_data",
+        sa.Boolean(),
+        nullable=True,
+        comment="Whether the planned publication contains personal data [public]",
+    ),
+    sa.CheckConstraint(
+        "publication_formats IS NULL OR (array_ndims(publication_formats) = 1 AND array_lower(publication_formats, 1) = 1 AND cardinality(publication_formats) BETWEEN 1 AND 10 AND array_position(publication_formats, NULL) IS NULL AND publication_formats <@ ARRAY['CSV','XLSX','JSON','XML','GEOJSON','RDF','API','PDF','ZIP','OTHER']::text[] AND cardinality(array_positions(publication_formats, 'CSV')) <= 1 AND cardinality(array_positions(publication_formats, 'XLSX')) <= 1 AND cardinality(array_positions(publication_formats, 'JSON')) <= 1 AND cardinality(array_positions(publication_formats, 'XML')) <= 1 AND cardinality(array_positions(publication_formats, 'GEOJSON')) <= 1 AND cardinality(array_positions(publication_formats, 'RDF')) <= 1 AND cardinality(array_positions(publication_formats, 'API')) <= 1 AND cardinality(array_positions(publication_formats, 'PDF')) <= 1 AND cardinality(array_positions(publication_formats, 'ZIP')) <= 1 AND cardinality(array_positions(publication_formats, 'OTHER')) <= 1)",
+        name="ck_planned_dataset_metadata_1",
+    ),
+    sa.CheckConstraint(
+        "publication_format_other IS NULL OR (publication_formats IS NOT NULL AND length(btrim(publication_format_other)) BETWEEN 1 AND 100 AND 'OTHER' = ANY(publication_formats))",
+        name="ck_planned_dataset_metadata_2",
+    ),
+    sa.CheckConstraint(
+        "data_nature IS NULL OR data_nature IN ('raw','statistical','mixed')",
+        name="ck_planned_dataset_metadata_3",
+    ),
+    sa.CheckConstraint(
+        "temporal_resolution IS NULL OR temporal_resolution IN ('annual','quarterly','monthly','weekly','daily','irregular','other')",
+        name="ck_planned_dataset_metadata_4",
+    ),
+    sa.CheckConstraint(
+        "coverage_mode IS NULL OR coverage_mode IN ('range','as_of','ongoing')",
+        name="ck_planned_dataset_metadata_5",
+    ),
+    sa.CheckConstraint(
+        "coverage_end IS NULL OR (coverage_mode IS NOT NULL AND coverage_mode = 'range')",
+        name="ck_planned_dataset_metadata_6",
+    ),
+    sa.CheckConstraint(
+        "coverage_start IS NULL OR coverage_end IS NULL OR coverage_start <= coverage_end",
+        name="ck_planned_dataset_metadata_7",
+    ),
+    sa.CheckConstraint(
+        "contains_personal_data IS DISTINCT FROM TRUE OR NOT personal_data_confirmation",
+        name="ck_planned_dataset_metadata_8",
+    ),
     sa.PrimaryKeyConstraint("id", name="pk_planned_dataset"),
     sa.UniqueConstraint(
         "plan_id",

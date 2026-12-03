@@ -10,6 +10,8 @@ from sqlalchemy import and_, exists, func, select
 
 from backend.auth import SettingsDep, clock, deny, runtime
 from backend.cycles import catalogue, cycle_summary
+from backend.dataset_metadata import FIELDS as METADATA_FIELDS
+from backend.dataset_metadata import DatasetMetadata
 from backend.models import cycle, cycle_institution, plan, planned_dataset
 
 router = APIRouter(prefix="/api/public", tags=["public submitted plans"])
@@ -68,7 +70,7 @@ class PlanPage(Projection):
     has_next: bool
 
 
-class PublicItem(Projection):
+class PublicItem(DatasetMetadata, Projection):
     id: UUID
     title: str
     description: str | None
@@ -115,6 +117,7 @@ COLUMNS = [
     cycle_institution.c.institution_region,
 ]
 ITEM_COLUMNS = [
+    *(planned_dataset.c[k] for k in METADATA_FIELDS),
     planned_dataset.c.id,
     planned_dataset.c.plan_id,
     planned_dataset.c.title,
@@ -273,6 +276,7 @@ def detail(plan_id: UUID, settings: SettingsDep):
                         **{
                             k: i[k]
                             for k in (
+                                *METADATA_FIELDS,
                                 "id",
                                 "title",
                                 "description",

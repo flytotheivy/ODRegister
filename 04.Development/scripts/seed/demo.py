@@ -225,7 +225,7 @@ def install(conn, *, deployment="development", apply=False, allow_synthetic=Fals
         )
         if conn.execute(
             "SELECT version_num FROM layer1_migration.alembic_version"
-        ).fetchone() != ("l1_0002",):
+        ).fetchone() != ("l1_0003",):
             raise ImportRejected("migration_head_required")
         for table in metadata.tables.values():
             keys = [c.name for c in table.primary_key.columns]

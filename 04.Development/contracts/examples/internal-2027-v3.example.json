@@ -1,0 +1,183 @@
+{
+  "schema_version": "3.0",
+  "feed_type": "internal",
+  "year": 2027,
+  "generated_at": "2026-11-09T09:00:00Z",
+  "licence": {
+    "text": "SYNTHETIC EXAMPLE ONLY — replace with IT&E-approved licence text",
+    "url": "https://example.invalid/licence"
+  },
+  "record_count": 3,
+  "plan_count": 3,
+  "institution_count": 4,
+  "records": [
+    {
+      "institution_id": "070fdaeb-9c7c-535a-bb0f-e0f617ac7b57",
+      "institution_name": "SYNTHETIC INSTITUTION 1",
+      "institution_type": "synthetic-local-government",
+      "institution_level": null,
+      "institution_region": null,
+      "plan_id": "670eb0f9-fe1f-5228-82de-f07841e94c3a",
+      "year": 2027,
+      "dataset_id": "b41d692c-1e47-557d-96a1-52a5dd49e9d8",
+      "dataset_title": "Synthetic transport plan",
+      "description": null,
+      "responsible_department": null,
+      "planned_quarter": null,
+      "theme_code": "TRAN",
+      "theme_uri": "http://publications.europa.eu/resource/authority/data-theme/TRAN",
+      "theme_labels": {
+        "en": "Synthetic theme label pending review",
+        "sr-Latn": "Probni naziv",
+        "sr-Cyrl": "Пробни назив"
+      },
+      "personal_data_confirmation": true,
+      "submitted_at": "2026-11-09T09:00:00Z",
+      "updated_at": "2026-11-09T09:00:00Z",
+      "plan_status": "submitted",
+      "publication_formats": [
+        "CSV",
+        "JSON"
+      ],
+      "publication_format_other": null,
+      "data_nature": "statistical",
+      "temporal_resolution": "monthly",
+      "coverage_mode": "range",
+      "coverage_start": "2026-01-01",
+      "coverage_end": "2026-12-31",
+      "contains_personal_data": false
+    },
+    {
+      "institution_id": "070fdaeb-9c7c-535a-bb0f-e0f617ac7b57",
+      "institution_name": "SYNTHETIC INSTITUTION 1",
+      "institution_type": "synthetic-local-government",
+      "institution_level": null,
+      "institution_region": null,
+      "plan_id": "670eb0f9-fe1f-5228-82de-f07841e94c3a",
+      "year": 2027,
+      "dataset_id": "9a1504a1-2cbb-518e-8ee3-a6aa38463e19",
+      "dataset_title": "Пробни план: окружење",
+      "description": null,
+      "responsible_department": null,
+      "planned_quarter": null,
+      "theme_code": "ENVI",
+      "theme_uri": "http://publications.europa.eu/resource/authority/data-theme/ENVI",
+      "theme_labels": {
+        "en": "Synthetic theme label pending review",
+        "sr-Latn": "Probni naziv",
+        "sr-Cyrl": "Пробни назив"
+      },
+      "personal_data_confirmation": true,
+      "submitted_at": "2026-11-09T09:00:00Z",
+      "updated_at": "2026-11-09T09:00:00Z",
+      "plan_status": "submitted",
+      "publication_formats": [
+        "CSV",
+        "JSON"
+      ],
+      "publication_format_other": null,
+      "data_nature": "statistical",
+      "temporal_resolution": "monthly",
+      "coverage_mode": "range",
+      "coverage_start": "2026-01-01",
+      "coverage_end": "2026-12-31",
+      "contains_personal_data": false
+    },
+    {
+      "institution_id": "d80c6528-a6d9-5f4b-a90f-835c307b110e",
+      "institution_name": "SYNTHETIC INSTITUTION 2",
+      "institution_type": "synthetic-local-government",
+      "institution_level": null,
+      "institution_region": null,
+      "plan_id": "fe588194-6b34-51aa-a9bf-65a5f3e34143",
+      "year": 2027,
+      "dataset_id": "2c2f2aad-591d-56ad-baf6-70e3d8363d07",
+      "dataset_title": "Synthetic draft",
+      "description": null,
+      "responsible_department": null,
+      "planned_quarter": null,
+      "theme_code": null,
+      "theme_uri": null,
+      "theme_labels": null,
+      "personal_data_confirmation": false,
+      "submitted_at": null,
+      "updated_at": "2026-11-09T09:00:00Z",
+      "plan_status": "draft",
+      "publication_formats": [
+        "CSV",
+        "JSON"
+      ],
+      "publication_format_other": null,
+      "data_nature": "statistical",
+      "temporal_resolution": "monthly",
+      "coverage_mode": "range",
+      "coverage_start": "2026-01-01",
+      "coverage_end": "2026-12-31",
+      "contains_personal_data": false
+    }
+  ],
+  "institutions": [
+    {
+      "institution_id": "070fdaeb-9c7c-535a-bb0f-e0f617ac7b57",
+      "institution_name": "SYNTHETIC INSTITUTION 1",
+      "institution_type": "synthetic-local-government",
+      "institution_level": null,
+      "institution_region": null,
+      "plan_id": "670eb0f9-fe1f-5228-82de-f07841e94c3a",
+      "plan_status": "submitted",
+      "account_status": "approved",
+      "accounts": [
+        {
+          "account_id": "af86744e-2ea4-5e5e-ae2a-fb149afb4eb3",
+          "approval_status": "approved",
+          "email": "synthetic-account-1@example.invalid"
+        }
+      ]
+    },
+    {
+      "institution_id": "d80c6528-a6d9-5f4b-a90f-835c307b110e",
+      "institution_name": "SYNTHETIC INSTITUTION 2",
+      "institution_type": "synthetic-local-government",
+      "institution_level": null,
+      "institution_region": null,
+      "plan_id": "fe588194-6b34-51aa-a9bf-65a5f3e34143",
+      "plan_status": "draft",
+      "account_status": "approved",
+      "accounts": [
+        {
+          "account_id": "c98b1994-80f1-5800-b2eb-bbce70409127",
+          "approval_status": "approved",
+          "email": "synthetic-account-2@example.invalid"
+        }
+      ]
+    },
+    {
+      "institution_id": "0f89454c-5723-5851-806b-9a71a960c3af",
+      "institution_name": "SYNTHETIC INSTITUTION 3",
+      "institution_type": "synthetic-local-government",
+      "institution_level": null,
+      "institution_region": null,
+      "plan_id": "b80a1ea6-e7af-5753-8a5a-5eb576b1d3ee",
+      "plan_status": "draft",
+      "account_status": "approved",
+      "accounts": [
+        {
+          "account_id": "2aa920c8-ca51-5c1e-bc5b-600261a6ec23",
+          "approval_status": "approved",
+          "email": "synthetic-account-3@example.invalid"
+        }
+      ]
+    },
+    {
+      "institution_id": "25702b7d-4492-5ee4-a228-349b8c2a2496",
+      "institution_name": "SYNTHETIC INSTITUTION 4",
+      "institution_type": "synthetic-local-government",
+      "institution_level": null,
+      "institution_region": null,
+      "plan_id": null,
+      "plan_status": "no_plan",
+      "account_status": "no_account",
+      "accounts": []
+    }
+  ]
+}

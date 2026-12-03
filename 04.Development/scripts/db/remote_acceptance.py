@@ -27,7 +27,7 @@ def main():
                     "SELECT contype,count(*) FROM pg_constraint WHERE connamespace='layer1'::regnamespace AND contype IN ('p','f','u','c') GROUP BY contype"
                 ).fetchall()
             )
-            assert constraints == {"p": 15, "f": 22, "u": 10, "c": 52}
+            assert constraints == {"p": 15, "f": 22, "u": 10, "c": 60}
             deferral = c.execute(
                 "SELECT condeferrable,condeferred FROM pg_constraint WHERE conname='uq_planned_dataset_order' AND connamespace='layer1'::regnamespace"
             ).fetchone()

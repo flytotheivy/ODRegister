@@ -24,6 +24,8 @@ from backend.auth import (
     runtime,
 )
 from backend.cycles import catalogue, cycle_summary, locked_cycle, window_state
+from backend.dataset_metadata import FIELDS as METADATA_FIELDS
+from backend.dataset_metadata import DatasetMetadata, complete
 from backend.models import (
     cycle,
     cycle_institution,
@@ -42,10 +44,11 @@ CONTENT = (
     "responsible_department",
     "planned_quarter",
     "theme_id",
+    *METADATA_FIELDS,
 )
 
 
-class DraftItem(BaseModel):
+class DraftItem(DatasetMetadata):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
     id: UUID | None = None
     title: str | None = Field(default=None, max_length=500)
@@ -282,10 +285,24 @@ def mutate(year, body, request, settings, *, submitting, amending=False):
                 not v.title
                 or v.theme_id is None
                 or v.personal_data_confirmation is not True
+                or not complete(v)
                 for v in body.items
             )
         ):
             deny("SUBMISSION_INCOMPLETE", 422)
+        if any(
+            v.contains_personal_data is True and v.personal_data_confirmation is True
+            for v in body.items
+        ):
+            deny("INVALID_DRAFT", 422)
+        # A pre-upgrade tab must not silently erase already collected metadata.
+        if any(
+            v.id in old_items
+            and any(old_items[v.id][k] is not None for k in METADATA_FIELDS)
+            and not set(METADATA_FIELDS).issubset(v.model_fields_set)
+            for v in body.items
+        ):
+            deny("INVALID_DRAFT", 422)
         if p:
             pid = p["id"]
             revision = p["revision"] + 1
@@ -368,7 +385,7 @@ def mutate(year, body, request, settings, *, submitting, amending=False):
                 saved_at=now,
                 snapshot=jsonable_encoder(
                     {
-                        "version": 1,
+                        "version": 2,
                         "confirmation_statement_version": "no-personal-data-v1",
                         "institution_id": iid,
                         "cycle_id": cy["id"],

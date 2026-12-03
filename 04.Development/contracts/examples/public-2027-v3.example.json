@@ -1,0 +1,85 @@
+{
+  "schema_version": "3.0",
+  "feed_type": "public",
+  "year": 2027,
+  "generated_at": "2026-11-09T09:00:00Z",
+  "licence": {
+    "text": "SYNTHETIC EXAMPLE ONLY — replace with IT&E-approved licence text",
+    "url": "https://example.invalid/licence"
+  },
+  "record_count": 2,
+  "plan_count": 1,
+  "institution_count": 1,
+  "records": [
+    {
+      "institution_id": "070fdaeb-9c7c-535a-bb0f-e0f617ac7b57",
+      "institution_name": "SYNTHETIC INSTITUTION 1",
+      "institution_type": "synthetic-local-government",
+      "institution_level": null,
+      "institution_region": null,
+      "plan_id": "670eb0f9-fe1f-5228-82de-f07841e94c3a",
+      "year": 2027,
+      "dataset_id": "b41d692c-1e47-557d-96a1-52a5dd49e9d8",
+      "dataset_title": "Synthetic transport plan",
+      "description": null,
+      "responsible_department": null,
+      "planned_quarter": null,
+      "theme_code": "TRAN",
+      "theme_uri": "http://publications.europa.eu/resource/authority/data-theme/TRAN",
+      "theme_labels": {
+        "en": "Synthetic theme label pending review",
+        "sr-Latn": "Probni naziv",
+        "sr-Cyrl": "Пробни назив"
+      },
+      "personal_data_confirmation": true,
+      "submitted_at": "2026-11-09T09:00:00Z",
+      "updated_at": "2026-11-09T09:00:00Z",
+      "publication_formats": [
+        "CSV",
+        "JSON"
+      ],
+      "publication_format_other": null,
+      "data_nature": "statistical",
+      "temporal_resolution": "monthly",
+      "coverage_mode": "range",
+      "coverage_start": "2026-01-01",
+      "coverage_end": "2026-12-31",
+      "contains_personal_data": false
+    },
+    {
+      "institution_id": "070fdaeb-9c7c-535a-bb0f-e0f617ac7b57",
+      "institution_name": "SYNTHETIC INSTITUTION 1",
+      "institution_type": "synthetic-local-government",
+      "institution_level": null,
+      "institution_region": null,
+      "plan_id": "670eb0f9-fe1f-5228-82de-f07841e94c3a",
+      "year": 2027,
+      "dataset_id": "9a1504a1-2cbb-518e-8ee3-a6aa38463e19",
+      "dataset_title": "Пробни план: окружење",
+      "description": null,
+      "responsible_department": null,
+      "planned_quarter": null,
+      "theme_code": "ENVI",
+      "theme_uri": "http://publications.europa.eu/resource/authority/data-theme/ENVI",
+      "theme_labels": {
+        "en": "Synthetic theme label pending review",
+        "sr-Latn": "Probni naziv",
+        "sr-Cyrl": "Пробни назив"
+      },
+      "personal_data_confirmation": true,
+      "submitted_at": "2026-11-09T09:00:00Z",
+      "updated_at": "2026-11-09T09:00:00Z",
+      "publication_formats": [
+        "CSV",
+        "JSON"
+      ],
+      "publication_format_other": null,
+      "data_nature": "statistical",
+      "temporal_resolution": "monthly",
+      "coverage_mode": "range",
+      "coverage_start": "2026-01-01",
+      "coverage_end": "2026-12-31",
+      "contains_personal_data": false
+    }
+  ]
+}
