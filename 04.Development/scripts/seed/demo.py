@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from psycopg import sql
 
 from backend.models import metadata
-from scripts.db.common import DEV
+from scripts.db.common import DEV, HEAD
 from scripts.seed.core import (
     ImportRejected,
     identity,
@@ -225,7 +225,7 @@ def install(conn, *, deployment="development", apply=False, allow_synthetic=Fals
         )
         if conn.execute(
             "SELECT version_num FROM layer1_migration.alembic_version"
-        ).fetchone() != ("l1_0003",):
+        ).fetchone() != (HEAD,):
             raise ImportRejected("migration_head_required")
         for table in metadata.tables.values():
             keys = [c.name for c in table.primary_key.columns]
