@@ -173,9 +173,8 @@ def accounts(
 def review(
     account_id: UUID, body: ReviewInput, request: Request, settings: SettingsDep
 ):
-    if body.decision == "approved" and (
-        not body.correspondence_checked or not body.approval_reference.strip()
-    ):
+    reference = body.approval_reference.strip() or None
+    if body.decision == "approved" and reference and not body.correspondence_checked:
         deny("INVALID_REVIEW", 422)
     if body.decision == "rejected" and not body.reason.strip():
         deny("INVALID_REVIEW", 422)
@@ -236,7 +235,7 @@ def review(
             values.update(
                 approved_at=now,
                 domain_policy_id=policy["id"],
-                approval_reference=body.approval_reference.strip(),
+                approval_reference=reference,
             )
         conn.execute(update(account).where(account.c.id == account_id).values(**values))
         conn.execute(
@@ -250,7 +249,9 @@ def review(
                     "version": 1,
                     "from": "pending",
                     "to": body.decision,
-                    "correspondence_checked": body.correspondence_checked,
+                    "correspondence_checked": bool(
+                        reference and body.correspondence_checked
+                    ),
                 },
             )
         )

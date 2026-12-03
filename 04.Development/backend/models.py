@@ -509,7 +509,7 @@ account = sa.Table(
         name="ck_account_8",
     ),
     sa.CheckConstraint(
-        "status <> 'approved' OR role <> 'institution_user' OR (domain_policy_id IS NOT NULL AND approval_reference IS NOT NULL AND length(btrim(approval_reference)) > 0)",
+        "status <> 'approved' OR role <> 'institution_user' OR (domain_policy_id IS NOT NULL AND (approval_reference IS NULL OR length(btrim(approval_reference)) > 0))",
         name="ck_account_9",
     ),
     sa.CheckConstraint(
