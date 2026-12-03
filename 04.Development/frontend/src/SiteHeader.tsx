@@ -23,7 +23,7 @@ export default function SiteHeader({locale,onLocale,context}:{locale:Locale;onLo
  useEffect(()=>{if(context!==undefined)return;const c=new AbortController();void authFetch('auth/me',undefined,undefined,c.signal).then(v=>{if(!c.signal.aborted)setDetected(profile(v));}).catch(()=>{if(!c.signal.aborted)setDetected(null);});return()=>c.abort();},[context]);
  const actor=context===undefined?detected:context,t=uiMessages[locale],s=shellMessages[locale],b=dictionaries[locale],admin=!!actor&&actor.role!=='institution_user';
  const links:([string,string])[]=admin
-  ?[[t.progress,'/admin'],[t.accounts,'/admin/accounts'],[t.register,'/admin/institutions'],[t.data,'/admin/datasets'],[t.settings,'/admin/settings']]
+  ?[[t.progress,'/admin'],[t.plans,'/plans'],[t.accounts,'/admin/accounts'],[t.register,'/admin/institutions'],[t.data,'/admin/datasets'],[t.settings,'/admin/settings']]
   :actor?[[t.workspace,'/my-plans'],[t.plans,'/plans'],[t.home,'/']]
   :[[t.home,'/'],[t.plans,'/plans'],[t.access,'/account/request'],[t.status,'/account/status']];
  const q='?lang='+locale;
