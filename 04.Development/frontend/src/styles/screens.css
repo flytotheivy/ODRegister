@@ -236,6 +236,7 @@ details.chart-table > div, details.chart-table > table { padding: var(--s-2) 0 0
 .draft-item-heading h2, .draft-item-heading h3 { margin: 0; font-size: var(--fs-h3); }
 .draft-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
 .draft-wide { grid-column: 1 / -1; }
+.draft-grid .field-hint { margin: var(--s-2) 0; }
 .draft-add { justify-self: start; }
 .declaration { background: var(--c-info-bg); border: 1px solid var(--c-action-container); border-radius: var(--radius); padding: var(--s-3) var(--s-4); }
 .declaration .check-label { font-weight: 600; }
