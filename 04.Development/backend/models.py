@@ -1159,7 +1159,7 @@ planned_dataset = sa.Table(
         "temporal_resolution",
         sa.Text(),
         nullable=True,
-        comment="Time unit represented by the data [public]",
+        comment="Temporal resolution or update-frequency code [public]",
     ),
     sa.Column(
         "coverage_mode",
@@ -1185,6 +1185,28 @@ planned_dataset = sa.Table(
         nullable=True,
         comment="Whether the planned publication contains personal data [public]",
     ),
+    sa.Column(
+        "is_hvd",
+        sa.Boolean(),
+        nullable=True,
+        comment="Institution declaration of high-value dataset status [restricted]",
+    ),
+    sa.Column(
+        "hvd_category",
+        sa.Text(),
+        nullable=True,
+        comment="High-value dataset category code [restricted]",
+    ),
+    sa.Column(
+        "hvd_portal_url",
+        sa.Text(),
+        nullable=True,
+        comment="Optional national portal dataset detail link [restricted]",
+    ),
+    sa.CheckConstraint(
+        "(is_hvd IS TRUE OR (hvd_category IS NULL AND hvd_portal_url IS NULL)) AND (hvd_category IS NULL OR hvd_category IN ('geospatial','earth_observation_environment','meteorological','statistics','companies_company_ownership','mobility')) AND (hvd_portal_url IS NULL OR length(hvd_portal_url) BETWEEN 1 AND 512)",
+        name="ck_planned_dataset_hvd",
+    ),
     sa.CheckConstraint(
         "publication_formats IS NULL OR (array_ndims(publication_formats) = 1 AND array_lower(publication_formats, 1) = 1 AND cardinality(publication_formats) BETWEEN 1 AND 10 AND array_position(publication_formats, NULL) IS NULL AND publication_formats <@ ARRAY['CSV','XLSX','JSON','XML','GEOJSON','RDF','API','PDF','ZIP','OTHER']::text[] AND cardinality(array_positions(publication_formats, 'CSV')) <= 1 AND cardinality(array_positions(publication_formats, 'XLSX')) <= 1 AND cardinality(array_positions(publication_formats, 'JSON')) <= 1 AND cardinality(array_positions(publication_formats, 'XML')) <= 1 AND cardinality(array_positions(publication_formats, 'GEOJSON')) <= 1 AND cardinality(array_positions(publication_formats, 'RDF')) <= 1 AND cardinality(array_positions(publication_formats, 'API')) <= 1 AND cardinality(array_positions(publication_formats, 'PDF')) <= 1 AND cardinality(array_positions(publication_formats, 'ZIP')) <= 1 AND cardinality(array_positions(publication_formats, 'OTHER')) <= 1)",
         name="ck_planned_dataset_metadata_1",
@@ -1198,7 +1220,7 @@ planned_dataset = sa.Table(
         name="ck_planned_dataset_metadata_3",
     ),
     sa.CheckConstraint(
-        "temporal_resolution IS NULL OR temporal_resolution IN ('annual','quarterly','monthly','weekly','daily','irregular','other')",
+        "temporal_resolution IS NULL OR temporal_resolution IN ('unknown','punctual','continuous','hourly','four_times_a_day','three_times_a_day','semidaily','daily','four_times_a_week','three_times_a_week','semiweekly','weekly','biweekly','three_times_a_month','semimonthly','monthly','bimonthly','quarterly','three_times_a_year','semiannual','annual','biennial','triennial','quadrennial','quinquennial','decennial','irregular','other')",
         name="ck_planned_dataset_metadata_4",
     ),
     sa.CheckConstraint(

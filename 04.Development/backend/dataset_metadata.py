@@ -2,11 +2,44 @@
 
 import re
 from datetime import date
-from typing import Literal
+from typing import Literal, get_args
 
 from pydantic import BaseModel, Field, StrictBool, field_validator, model_validator
 
 FORMATS = ("CSV", "XLSX", "JSON", "XML", "GEOJSON", "RDF", "API", "PDF", "ZIP", "OTHER")
+RETIRED_FORMATS = frozenset(("PDF", "RDF"))
+TemporalResolution = Literal[
+    "unknown",
+    "punctual",
+    "continuous",
+    "hourly",
+    "four_times_a_day",
+    "three_times_a_day",
+    "semidaily",
+    "daily",
+    "four_times_a_week",
+    "three_times_a_week",
+    "semiweekly",
+    "weekly",
+    "biweekly",
+    "three_times_a_month",
+    "semimonthly",
+    "monthly",
+    "bimonthly",
+    "quarterly",
+    "three_times_a_year",
+    "semiannual",
+    "annual",
+    "biennial",
+    "triennial",
+    "quadrennial",
+    "quinquennial",
+    "decennial",
+    "irregular",
+    "other",
+]
+TEMPORAL_RESOLUTIONS = get_args(TemporalResolution)
+
 FIELDS = (
     "publication_formats",
     "publication_format_other",
@@ -39,12 +72,7 @@ class DatasetMetadata(BaseModel):
     ) = Field(default=None, min_length=1, max_length=10)
     publication_format_other: str | None = Field(default=None, max_length=100)
     data_nature: Literal["raw", "statistical", "mixed"] | None = None
-    temporal_resolution: (
-        Literal[
-            "annual", "quarterly", "monthly", "weekly", "daily", "irregular", "other"
-        ]
-        | None
-    ) = None
+    temporal_resolution: TemporalResolution | None = None
     coverage_mode: Literal["range", "as_of", "ongoing"] | None = None
     coverage_start: date | None = None
     coverage_end: date | None = None
@@ -100,11 +128,10 @@ def complete(value):
     """Submission completeness; historical read projections remain nullable."""
     return bool(
         value.publication_formats
+        and RETIRED_FORMATS.isdisjoint(value.publication_formats)
         and ("OTHER" not in value.publication_formats or value.publication_format_other)
         and value.data_nature
         and value.temporal_resolution
-        and value.coverage_mode
-        and value.coverage_start
-        and (value.coverage_mode != "range" or value.coverage_end)
+        and value.temporal_resolution != "other"
         and value.contains_personal_data is False
     )

@@ -1,0 +1,51 @@
+import type {Locale} from './i18n';
+
+const en = {
+  is_hvd: 'Is this a high-value dataset (HVD)?', hvd_category: 'HVD category',
+  hvd_portal_url: 'Existing dataset on data.gov.rs (optional)',
+  yes: 'Yes', no: 'No', choose: 'Select a category', verify: 'Verify link',
+  linkHint: 'Paste the address of an existing dataset’s detail page.',
+  invalidLink: 'Enter a dataset detail link from data.gov.rs.',
+  linkFailed: 'The portal could not verify this link. Check the address or leave the link blank.',
+  confirmed: 'Link found', hSummary: 'High-value dataset', unclassified: 'Unclassified datasets',
+  title: 'High-value datasets', scope: 'Submitted datasets in the selected plan year and institution filters.',
+  datasets: 'Planned HVDs', institutions: 'Institutions with planned HVDs',
+  organization: 'Institution', dataset: 'Dataset', all: 'All', filter: 'Apply HVD filters',
+  search: 'Search institutions or datasets', portal: 'Portal link', provided: 'Link provided', missing: 'No link',
+  previous: 'Previous', next: 'Next', loading: 'Loading high-value datasets…',
+  retry: 'Retry', unavailable: 'High-value datasets could not be loaded.',
+  empty: 'No planned high-value datasets match these filters.', results: 'Matching datasets', page: 'Page',
+};
+const latn: typeof en = {
+  is_hvd: 'Da li je ovo skup podataka visoke vrednosti (HVD)?', hvd_category: 'HVD kategorija',
+  hvd_portal_url: 'Postojeći skup podataka na data.gov.rs (opcionalno)',
+  yes: 'Da', no: 'Ne', choose: 'Izaberite kategoriju', verify: 'Proveri vezu',
+  linkHint: 'Nalepite adresu stranice postojećeg skupa podataka.',
+  invalidLink: 'Unesite vezu ka stranici skupa podataka na data.gov.rs.',
+  linkFailed: 'Portal nije mogao da proveri vezu. Proverite adresu ili ostavite polje prazno.',
+  confirmed: 'Veza je pronađena', hSummary: 'Skup podataka visoke vrednosti', unclassified: 'Neklasifikovani skupovi',
+  title: 'Skupovi podataka visoke vrednosti', scope: 'Podneti skupovi podataka za izabranu godinu plana i filtere institucija.',
+  datasets: 'Planirani HVD skupovi', institutions: 'Institucije koje planiraju HVD skupove',
+  organization: 'Institucija', dataset: 'Skup podataka', all: 'Sve', filter: 'Primeni HVD filtere',
+  search: 'Pretraži institucije ili skupove podataka', portal: 'Veza do portala', provided: 'Veza je uneta', missing: 'Bez veze',
+  previous: 'Prethodna', next: 'Sledeća', loading: 'Učitavanje skupova podataka visoke vrednosti…',
+  retry: 'Pokušaj ponovo', unavailable: 'Skupovi podataka visoke vrednosti nisu učitani.',
+  empty: 'Nijedan planirani HVD skup ne odgovara filterima.', results: 'Pronađeni skupovi', page: 'Strana',
+};
+const cyrl: typeof en = {
+  is_hvd: 'Да ли је ово скуп података високе вредности (HVD)?', hvd_category: 'HVD категорија',
+  hvd_portal_url: 'Постојећи скуп података на data.gov.rs (опционално)',
+  yes: 'Да', no: 'Не', choose: 'Изаберите категорију', verify: 'Провери везу',
+  linkHint: 'Налепите адресу странице постојећег скупа података.',
+  invalidLink: 'Унесите везу ка страници скупа података на data.gov.rs.',
+  linkFailed: 'Портал није могао да провери везу. Проверите адресу или оставите поље празно.',
+  confirmed: 'Веза је пронађена', hSummary: 'Скуп података високе вредности', unclassified: 'Некласификовани скупови',
+  title: 'Скупови података високе вредности', scope: 'Поднети скупови података за изабрану годину плана и филтере институција.',
+  datasets: 'Планирани HVD скупови', institutions: 'Институције које планирају HVD скупове',
+  organization: 'Институција', dataset: 'Скуп података', all: 'Све', filter: 'Примени HVD филтере',
+  search: 'Претражи институције или скупове података', portal: 'Веза до портала', provided: 'Веза је унета', missing: 'Без везе',
+  previous: 'Претходна', next: 'Следећа', loading: 'Учитавање скупова података високе вредности…',
+  retry: 'Покушај поново', unavailable: 'Скупови података високе вредности нису учитани.',
+  empty: 'Ниједан планирани HVD скуп не одговара филтерима.', results: 'Пронађени скупови', page: 'Страна',
+};
+export const hvdMessages: Record<Locale, typeof en> = {en, 'sr-Latn': latn, 'sr-Cyrl': cyrl};

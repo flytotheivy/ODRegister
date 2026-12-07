@@ -1479,6 +1479,45 @@
         }
       }
     },
+    "/api/my-plans/hvd-link": {
+      "post": {
+        "tags": [
+          "private annual drafts"
+        ],
+        "summary": "Verify Hvd Link",
+        "operationId": "verify_hvd_link_api_my_plans_hvd_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalLinkInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/my-plans": {
       "get": {
         "tags": [
@@ -2198,6 +2237,193 @@
           }
         }
       }
+    },
+    "/api/admin/monitoring/{year}/hvd": {
+      "get": {
+        "tags": [
+          "annual monitoring"
+        ],
+        "summary": "Hvd Progress",
+        "operationId": "hvd_progress_api_admin_monitoring__year__hvd_get",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Year"
+            }
+          },
+          {
+            "name": "institution_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Institution Type"
+            }
+          },
+          {
+            "name": "institution_level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Institution Level"
+            }
+          },
+          {
+            "name": "institution_region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Institution Region"
+            }
+          },
+          {
+            "name": "type_missing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Type Missing"
+            }
+          },
+          {
+            "name": "level_missing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Level Missing"
+            }
+          },
+          {
+            "name": "region_missing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Region Missing"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "geospatial",
+                    "earth_observation_environment",
+                    "meteorological",
+                    "statistics",
+                    "companies_company_ownership",
+                    "mobility"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "link",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "provided",
+                "missing"
+              ],
+              "type": "string",
+              "default": "all",
+              "title": "Link"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300,
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HvdProgress"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2886,11 +3112,32 @@
               {
                 "type": "string",
                 "enum": [
-                  "annual",
-                  "quarterly",
-                  "monthly",
-                  "weekly",
+                  "unknown",
+                  "punctual",
+                  "continuous",
+                  "hourly",
+                  "four_times_a_day",
+                  "three_times_a_day",
+                  "semidaily",
                   "daily",
+                  "four_times_a_week",
+                  "three_times_a_week",
+                  "semiweekly",
+                  "weekly",
+                  "biweekly",
+                  "three_times_a_month",
+                  "semimonthly",
+                  "monthly",
+                  "bimonthly",
+                  "quarterly",
+                  "three_times_a_year",
+                  "semiannual",
+                  "annual",
+                  "biennial",
+                  "triennial",
+                  "quadrennial",
+                  "quinquennial",
+                  "decennial",
                   "irregular",
                   "other"
                 ]
@@ -3035,6 +3282,48 @@
               }
             ],
             "title": "Personal Data Confirmation"
+          },
+          "is_hvd": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Hvd"
+          },
+          "hvd_category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "geospatial",
+                  "earth_observation_environment",
+                  "meteorological",
+                  "statistics",
+                  "companies_company_ownership",
+                  "mobility"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hvd Category"
+          },
+          "hvd_portal_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hvd Portal Url"
           }
         },
         "additionalProperties": false,
@@ -3155,6 +3444,107 @@
           "request_id"
         ],
         "title": "Health"
+      },
+      "HvdProgress": {
+        "properties": {
+          "datasets": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Datasets"
+          },
+          "institutions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Institutions"
+          },
+          "unclassified": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Unclassified"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Page"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HvdProgressItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "datasets",
+          "institutions",
+          "unclassified",
+          "total",
+          "page",
+          "has_more",
+          "items"
+        ],
+        "title": "HvdProgress"
+      },
+      "HvdProgressItem": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "institution_name": {
+            "type": "string",
+            "title": "Institution Name"
+          },
+          "dataset_title": {
+            "type": "string",
+            "title": "Dataset Title"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "geospatial",
+              "earth_observation_environment",
+              "meteorological",
+              "statistics",
+              "companies_company_ownership",
+              "mobility"
+            ],
+            "title": "Category"
+          },
+          "portal_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portal Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "institution_name",
+          "dataset_title",
+          "category",
+          "portal_url"
+        ],
+        "title": "HvdProgressItem"
       },
       "InstitutionChoice": {
         "properties": {
@@ -3901,11 +4291,32 @@
               {
                 "type": "string",
                 "enum": [
-                  "annual",
-                  "quarterly",
-                  "monthly",
-                  "weekly",
+                  "unknown",
+                  "punctual",
+                  "continuous",
+                  "hourly",
+                  "four_times_a_day",
+                  "three_times_a_day",
+                  "semidaily",
                   "daily",
+                  "four_times_a_week",
+                  "three_times_a_week",
+                  "semiweekly",
+                  "weekly",
+                  "biweekly",
+                  "three_times_a_month",
+                  "semimonthly",
+                  "monthly",
+                  "bimonthly",
+                  "quarterly",
+                  "three_times_a_year",
+                  "semiannual",
+                  "annual",
+                  "biennial",
+                  "triennial",
+                  "quadrennial",
+                  "quinquennial",
+                  "decennial",
                   "irregular",
                   "other"
                 ]
@@ -4309,6 +4720,22 @@
           "themes"
         ],
         "title": "PlanSummary"
+      },
+      "PortalLinkInput": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "PortalLinkInput"
       },
       "ProgressItem": {
         "properties": {
@@ -4750,11 +5177,32 @@
               {
                 "type": "string",
                 "enum": [
-                  "annual",
-                  "quarterly",
-                  "monthly",
-                  "weekly",
+                  "unknown",
+                  "punctual",
+                  "continuous",
+                  "hourly",
+                  "four_times_a_day",
+                  "three_times_a_day",
+                  "semidaily",
                   "daily",
+                  "four_times_a_week",
+                  "three_times_a_week",
+                  "semiweekly",
+                  "weekly",
+                  "biweekly",
+                  "three_times_a_month",
+                  "semimonthly",
+                  "monthly",
+                  "bimonthly",
+                  "quarterly",
+                  "three_times_a_year",
+                  "semiannual",
+                  "annual",
+                  "biennial",
+                  "triennial",
+                  "quadrennial",
+                  "quinquennial",
+                  "decennial",
                   "irregular",
                   "other"
                 ]
@@ -5225,11 +5673,32 @@
               {
                 "type": "string",
                 "enum": [
-                  "annual",
-                  "quarterly",
-                  "monthly",
-                  "weekly",
+                  "unknown",
+                  "punctual",
+                  "continuous",
+                  "hourly",
+                  "four_times_a_day",
+                  "three_times_a_day",
+                  "semidaily",
                   "daily",
+                  "four_times_a_week",
+                  "three_times_a_week",
+                  "semiweekly",
+                  "weekly",
+                  "biweekly",
+                  "three_times_a_month",
+                  "semimonthly",
+                  "monthly",
+                  "bimonthly",
+                  "quarterly",
+                  "three_times_a_year",
+                  "semiannual",
+                  "annual",
+                  "biennial",
+                  "triennial",
+                  "quadrennial",
+                  "quinquennial",
+                  "decennial",
                   "irregular",
                   "other"
                 ]

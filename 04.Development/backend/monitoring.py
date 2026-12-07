@@ -5,9 +5,10 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Path, Query, Request, Response
 from pydantic import Field
-from sqlalchemy import and_, func, select
+from sqlalchemy import and_, func, or_, select
 
 from backend.auth import SettingsDep, authenticate, clock, deny, runtime
+from backend.hvd import HvdCategory
 from backend.models import (
     account,
     cycle,
@@ -355,4 +356,140 @@ def monitoring(
                 "status": status,
                 "q": q.strip(),
             },
+        }
+
+
+class HvdProgressItem(Projection):
+    dataset_id: str
+    institution_name: str
+    dataset_title: str
+    category: HvdCategory
+    portal_url: str | None
+
+
+class HvdProgress(Projection):
+    datasets: int = Field(ge=0)
+    institutions: int = Field(ge=0)
+    unclassified: int = Field(ge=0)
+    total: int = Field(ge=0)
+    page: int = Field(ge=1)
+    has_more: bool
+    items: list[HvdProgressItem]
+
+
+@router.get("/{year}/hvd", response_model=HvdProgress)
+def hvd_progress(
+    request: Request,
+    response: Response,
+    settings: SettingsDep,
+    year: Annotated[int, Path(ge=2000, le=2100)],
+    institution_type: Dimension = None,
+    institution_level: Dimension = None,
+    institution_region: Dimension = None,
+    type_missing: bool = False,
+    level_missing: bool = False,
+    region_missing: bool = False,
+    category: HvdCategory | None = None,
+    link: Literal["all", "provided", "missing"] = "all",
+    q: Annotated[str, Query(max_length=300)] = "",
+    page: Annotated[int, Query(ge=1, le=100000)] = 1,
+):
+    scope = []
+    for field, value, missing in (
+        (ci.c.institution_type, institution_type, type_missing),
+        (ci.c.institution_level, institution_level, level_missing),
+        (ci.c.institution_region, institution_region, region_missing),
+    ):
+        if missing and value is not None:
+            deny("INVALID_REQUEST", 422)
+        if missing:
+            scope.append(field.is_(None))
+        elif value is not None:
+            scope.append(field == value)
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Vary"] = "Cookie"
+    with runtime(settings, snapshot=True, readonly=False) as conn:
+        administrator(conn, request, settings)
+        authenticate(conn, request, settings, admin=True)
+        cycle_id = conn.scalar(select(cycle.c.id).where(cycle.c.year == year))
+        if cycle_id is None:
+            deny("NOT_FOUND", 404)
+        submitted = (
+            select(
+                ds.c.id.label("dataset_id"),
+                ci.c.institution_id,
+                ci.c.name.label("institution_name"),
+                ds.c.title.label("dataset_title"),
+                ds.c.is_hvd,
+                ds.c.hvd_category.label("category"),
+                ds.c.hvd_portal_url.label("portal_url"),
+            )
+            .select_from(
+                ci.join(
+                    plan,
+                    and_(
+                        plan.c.cycle_id == ci.c.cycle_id,
+                        plan.c.institution_id == ci.c.institution_id,
+                    ),
+                ).join(ds, ds.c.plan_id == plan.c.id)
+            )
+            .where(ci.c.cycle_id == cycle_id, plan.c.status == "submitted", *scope)
+            .subquery()
+        )
+        counts = (
+            conn.execute(
+                select(
+                    func.count().filter(submitted.c.is_hvd.is_(True)).label("datasets"),
+                    func.count(func.distinct(submitted.c.institution_id))
+                    .filter(submitted.c.is_hvd.is_(True))
+                    .label("institutions"),
+                    func.count()
+                    .filter(submitted.c.is_hvd.is_(None))
+                    .label("unclassified"),
+                ).select_from(submitted)
+            )
+            .mappings()
+            .one()
+        )
+        selected = select(submitted).where(submitted.c.is_hvd.is_(True))
+        if category is not None:
+            selected = selected.where(submitted.c.category == category)
+        if link != "all":
+            selected = selected.where(
+                submitted.c.portal_url.is_(None)
+                if link == "missing"
+                else submitted.c.portal_url.is_not(None)
+            )
+        if q.strip():
+            selected = selected.where(
+                or_(
+                    submitted.c.institution_name.icontains(q.strip(), autoescape=True),
+                    submitted.c.dataset_title.icontains(q.strip(), autoescape=True),
+                )
+            )
+        total = conn.scalar(select(func.count()).select_from(selected.subquery()))
+        rows = conn.execute(
+            selected.order_by(
+                submitted.c.institution_name,
+                submitted.c.dataset_title,
+                submitted.c.dataset_id,
+            )
+            .limit(50)
+            .offset((page - 1) * 50)
+        ).mappings()
+        return {
+            **counts,
+            "total": total,
+            "page": page,
+            "has_more": page * 50 < total,
+            "items": [
+                {
+                    "dataset_id": str(row["dataset_id"]),
+                    "institution_name": row["institution_name"],
+                    "dataset_title": row["dataset_title"],
+                    "category": row["category"],
+                    "portal_url": row["portal_url"],
+                }
+                for row in rows
+            ],
         }

@@ -1,5 +1,6 @@
 """Institution-owned private drafts; all mutations commit with revision and audit."""
 
+from urllib.error import HTTPError, URLError
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Request
@@ -11,6 +12,7 @@ from pydantic import (
     StrictBool,
     StrictInt,
     field_validator,
+    model_validator,
 )
 from sqlalchemy import delete, insert, select, update
 
@@ -26,6 +28,7 @@ from backend.auth import (
 from backend.cycles import catalogue, cycle_summary, locked_cycle, window_state
 from backend.dataset_metadata import FIELDS as METADATA_FIELDS
 from backend.dataset_metadata import DatasetMetadata, complete
+from backend.hvd import HVD_FIELDS, HvdCategory, normalize_portal_url, portal_reference
 from backend.models import (
     cycle,
     cycle_institution,
@@ -45,6 +48,7 @@ CONTENT = (
     "planned_quarter",
     "theme_id",
     *METADATA_FIELDS,
+    *HVD_FIELDS,
 )
 
 
@@ -57,6 +61,20 @@ class DraftItem(DatasetMetadata):
     planned_quarter: StrictInt | None = Field(default=None, ge=1, le=4)
     theme_id: UUID | None = None
     personal_data_confirmation: StrictBool | None = None
+    is_hvd: StrictBool | None = None
+    hvd_category: HvdCategory | None = None
+    hvd_portal_url: str | None = Field(default=None, max_length=512)
+
+    @field_validator("hvd_portal_url")
+    @classmethod
+    def valid_portal_url(cls, value):
+        return normalize_portal_url(value)
+
+    @model_validator(mode="after")
+    def coherent_hvd(self):
+        if self.is_hvd is not True and (self.hvd_category or self.hvd_portal_url):
+            raise ValueError("HVD category and URL apply to HVD plans only")
+        return self
 
     @field_validator("title", "description", "responsible_department")
     @classmethod
@@ -72,6 +90,29 @@ class SaveDraft(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
     expected_revision: StrictInt = Field(ge=0)
     items: list[DraftItem] = Field(max_length=200)
+
+
+class PortalLinkInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    url: str = Field(min_length=1, max_length=512)
+
+
+@router.post("/hvd-link")
+def verify_hvd_link(body: PortalLinkInput, request: Request, settings: SettingsDep):
+    with runtime(settings) as conn:
+        ctx = authenticate(conn, request, settings, csrf=True)
+        require_institution(ctx, ctx["actor"]["institution_id"])
+    try:
+        return portal_reference(body.url)
+    except HTTPError as exc:
+        deny(
+            "NOT_FOUND" if exc.code in (404, 410) else "SERVICE_UNAVAILABLE",
+            404 if exc.code in (404, 410) else 503,
+        )
+    except (URLError, TimeoutError, TypeError):
+        deny("SERVICE_UNAVAILABLE", 503)
+    except ValueError:
+        deny("INVALID_REQUEST", 422)
 
 
 def member_lock(conn, request, settings):
@@ -286,6 +327,8 @@ def mutate(year, body, request, settings, *, submitting, amending=False):
                 or v.theme_id is None
                 or v.personal_data_confirmation is not True
                 or not complete(v)
+                or v.is_hvd is None
+                or (v.is_hvd and v.hvd_category is None)
                 for v in body.items
             )
         ):
@@ -344,8 +387,10 @@ def mutate(year, body, request, settings, *, submitting, amending=False):
         for position, item in enumerate(body.items, 1):
             values = {k: getattr(item, k) for k in CONTENT}
             old = old_items.get(item.id)
+            if old and not set(HVD_FIELDS).intersection(item.model_fields_set):
+                values.update({k: old[k] for k in HVD_FIELDS})
             values.update(position=position, updated_at=now)
-            changed = old is None or any(old[k] != getattr(item, k) for k in CONTENT)
+            changed = old is None or any(old[k] != values[k] for k in CONTENT)
             declared = item.personal_data_confirmation
             if declared is True:
                 if changed or not old["personal_data_confirmation"]:
